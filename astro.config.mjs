@@ -3,9 +3,9 @@ import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 
 // Dominio propio en GitHub Pages: se sirve desde la raíz (base '/').
-// TODO: sustituir por el dominio definitivo (también en public/CNAME).
+// El dominio también está en public/CNAME.
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://oliva.asanchis.dev',
   output: 'static',
   vite: {
     plugins: [tailwindcss()],
