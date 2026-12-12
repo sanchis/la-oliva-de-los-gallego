@@ -1,4 +1,4 @@
-import { parseCsv } from './csv';
+import { csvParse } from 'd3-dsv';
 import { parseDateEs, parseEuro, parseNumberEs, parsePercent } from './parse';
 import type { Entrega, Resumen, Temporada } from './types';
 
@@ -14,32 +14,34 @@ const COLUMNAS = {
 
 /** Convierte el CSV de la hoja "Aceituna Campo" en entregas tipadas. */
 export function parseEntregas(csv: string): Entrega[] {
-  const [header, ...rows] = parseCsv(csv);
-  if (!header) return [];
-  const idx = Object.fromEntries(
+  const filas = csvParse(csv);
+  // Nombre real de cada columna en el CSV (sin distinguir mayúsculas ni espacios).
+  const col = Object.fromEntries(
     Object.entries(COLUMNAS).map(([key, name]) => {
-      const i = header.findIndex((h) => h.trim().toLowerCase() === name.toLowerCase());
-      if (i === -1) throw new Error(`Falta la columna "${name}" en el CSV`);
-      return [key, i];
+      const real = filas.columns.find((h) => h.trim().toLowerCase() === name.toLowerCase());
+      if (real == null) throw new Error(`Falta la columna "${name}" en el CSV`);
+      return [key, real];
     }),
-  ) as Record<keyof typeof COLUMNAS, number>;
+  ) as Record<keyof typeof COLUMNAS, string>;
 
-  return rows.map((r, n) => {
-    const temporada = parseNumberEs(r[idx.temporada]);
-    const kilos = parseNumberEs(r[idx.kilos]);
-    if (temporada == null || !Number.isInteger(temporada) || kilos == null) {
-      throw new Error(`Fila ${n + 2} inválida: ${r.join(',')}`);
-    }
-    return {
-      temporada,
-      fecha: parseDateEs(r[idx.fecha]),
-      kilos,
-      grado: parsePercent(r[idx.grado]),
-      litros: parseNumberEs(r[idx.litros]),
-      molturacionKilo: parseEuro(r[idx.molturacion]),
-      precioAceite: parseEuro(r[idx.precio]),
-    };
-  });
+  return filas
+    .filter((f) => Object.values(f).some((v) => v?.trim()))
+    .map((f, n) => {
+      const temporada = parseNumberEs(f[col.temporada]);
+      const kilos = parseNumberEs(f[col.kilos]);
+      if (temporada == null || !Number.isInteger(temporada) || kilos == null) {
+        throw new Error(`Fila ${n + 2} inválida: ${Object.values(f).join(',')}`);
+      }
+      return {
+        temporada,
+        fecha: parseDateEs(f[col.fecha]),
+        kilos,
+        grado: parsePercent(f[col.grado]),
+        litros: parseNumberEs(f[col.litros]),
+        molturacionKilo: parseEuro(f[col.molturacion]),
+        precioAceite: parseEuro(f[col.precio]),
+      };
+    });
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);

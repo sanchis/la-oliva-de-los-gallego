@@ -23,6 +23,13 @@ describe('parseEntregas', () => {
     });
   });
 
+  it('acepta \\r\\n y comas dentro de comillas', () => {
+    const es = parseEntregas('Temporada,Fecha,Kilos,Grado %,Litro aceite,molturacion x Kilo,Euro x Kilo\r\n2020,1/11/2020,"1.234,5","20%","246,9","0,1250 €","3,00 €"\r\n');
+    expect(es).toHaveLength(1);
+    expect(es[0].kilos).toBe(1234.5);
+    expect(es[0].precioAceite).toBe(3);
+  });
+
   it('falla con columnas o filas inválidas', () => {
     expect(() => parseEntregas('Temporada,Kilos\n2001,1')).toThrow(/Falta la columna/);
     expect(() => parseEntregas(CSV.replace('2003,', 'x,'))).toThrow(/Fila 5/);

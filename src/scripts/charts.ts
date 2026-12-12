@@ -56,6 +56,8 @@ function formatear(valor: number, unidad: Unidad, eje = false): string {
       return `${n2.format(valor)} €/kg`;
     case 'dia':
       return diaATexto(valor);
+    case 'mm':
+      return `${n0.format(valor)} mm`;
   }
 }
 
@@ -109,17 +111,18 @@ const pluginReferencia: Plugin = {
     ctx.lineTo(chartArea.right, y);
     ctx.stroke();
     if (opts.texto) {
-      // Etiqueta encima de la línea, a la izquierda, sobre un fondo del color de la superficie
-      // para que no se mezcle con las barras.
+      // Etiqueta encima de la línea con un halo del color de la superficie:
+      // se lee sobre las barras sin tapar su silueta.
       ctx.setLineDash([]);
       ctx.font = '12px system-ui, sans-serif';
-      const ancho = ctx.measureText(opts.texto).width;
       const x = chartArea.left + 6;
-      ctx.fillStyle = opts.fondo ?? '#fff';
-      ctx.fillRect(x - 4, y - 20, ancho + 8, 16);
-      ctx.fillStyle = opts.color ?? '#666';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = opts.fondo ?? '#fff';
+      ctx.strokeText(opts.texto, x, y - 5);
+      ctx.fillStyle = opts.color ?? '#666';
       ctx.fillText(opts.texto, x, y - 5);
     }
     ctx.restore();
@@ -191,7 +194,16 @@ function construir(spec: ChartSpec, tema: Tema): ChartConfiguration {
               grid: { display: false },
               border: { color: tema.axis },
               // Años sin separador de miles.
-              ticks: { ...ticks, precision: 0, callback: (v) => String(v) },
+              title: spec.unidadX
+                ? { display: true, text: spec.series[0]?.nombre ?? '', color: tema.ink2 }
+                : undefined,
+              ticks: {
+                ...ticks,
+                precision: 0,
+                maxRotation: 0,
+                maxTicksLimit: 7,
+                callback: (v) => (spec.unidadX ? formatear(Number(v), spec.unidadX, true) : String(v)),
+              },
             }
           : {
               type: 'category',
@@ -231,9 +243,13 @@ function construir(spec: ChartSpec, tema: Tema): ChartConfiguration {
             title: (items) => {
               const it = items[0];
               if (!it) return '';
+              if (spec.unidadX) return (it.raw as Punto).nota ?? '';
               return lineal ? `Temporada ${it.parsed.x}` : `Temporada ${it.label}`;
             },
             label: (item) => {
+              if (spec.unidadX) {
+                return `${formatear(item.parsed.x as number, spec.unidadX)} · ${formatear(item.parsed.y as number, spec.unidad)}`;
+              }
               const nota = (item.raw as Punto | undefined)?.nota;
               const valor = formatear(item.parsed.y as number, spec.unidad);
               return `${item.dataset.label}: ${valor}${nota ? ` (${nota})` : ''}`;

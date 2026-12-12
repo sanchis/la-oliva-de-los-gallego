@@ -3,11 +3,21 @@ import Base from '../layouts/Base.astro';
 import Chart from '../components/Chart.astro';
 import KpiCards from '../components/KpiCards.astro';
 import SeasonTable from '../components/SeasonTable.astro';
-import { resumen, temporadas } from '../lib/data';
+import {
+  fuenteLluvia,
+  lluviaPorAño,
+  relacionLluviaKilos,
+  relacionOtoñoGrado,
+  resumen,
+  temporadas,
+} from '../lib/data';
+import { leerRelacion } from '../lib/lluvia';
 import { especificaciones } from '../lib/graficas';
 import { fmtPct } from '../lib/format';
 
-const g = especificaciones(temporadas);
+const g = especificaciones(temporadas, lluviaPorAño);
+const lecturaKilos = leerRelacion(relacionLluviaKilos, 'se recogen más kilos', 'se recogen menos kilos');
+const lecturaGrado = leerRelacion(relacionOtoñoGrado, 'la aceituna sale con más grado', 'la aceituna sale con menos grado');
 const rango = `${resumen.primeraTemporada}–${resumen.ultimaTemporada}`;
 ---
 
@@ -73,6 +83,43 @@ const rango = `${resumen.primeraTemporada}–${resumen.ultimaTemporada}`;
           descripcion="Gráfica de barras agrupadas con el valor estimado del aceite y el coste de molturación por temporada"
         />
       </div>
+    </section>
+
+    <section aria-labelledby="lluvia" class="space-y-4">
+      <div>
+        <h2 id="lluvia" class="text-xl font-semibold">Lluvia en {fuenteLluvia.ubicacion}</h2>
+        <p class="mt-1 max-w-3xl text-sm text-ink-2">
+          Para cada temporada se cuenta la lluvia de los 12 meses antes de la recogida (de octubre del año anterior a
+          septiembre). La que cae en noviembre y diciembre llega con la aceituna ya formada, así que no influye en esa
+          cosecha.
+        </p>
+      </div>
+      <Chart
+        titulo="Lluvia de los 12 meses antes de la recogida"
+        subtitulo="Litros por m² de octubre del año anterior a septiembre"
+        spec={g.lluvia}
+        descripcion="Gráfica de barras con la lluvia acumulada en los 12 meses anteriores a cada temporada"
+        alto="h-64"
+      />
+      <div class="grid gap-4 lg:grid-cols-2">
+        <Chart
+          titulo="¿Más lluvia, más kilos?"
+          subtitulo={`${lecturaKilos}. Cada punto es una temporada.`}
+          spec={g.lluviaKilos}
+          descripcion={`Gráfica de dispersión de la lluvia de los 12 meses anteriores frente a los kilos recogidos. ${lecturaKilos}.`}
+        />
+        <Chart
+          titulo="¿Y la lluvia justo antes de recoger?"
+          subtitulo={`${lecturaGrado}${(relacionOtoñoGrado ?? 0) <= -0.2 ? ' (se hincha de agua)' : ''}. Lluvia de septiembre y octubre.`}
+          spec={g.lluviaGrado}
+          descripcion={`Gráfica de dispersión de la lluvia de septiembre y octubre frente al rendimiento graso. ${lecturaGrado}.`}
+        />
+      </div>
+      <p class="text-xs text-ink-2">
+        Con {resumen.numTemporadas} temporadas estas tendencias son una pista, no una prueba. Datos de lluvia:{' '}
+        <a class="underline hover:text-ink" href={fuenteLluvia.url}>{fuenteLluvia.fuente}</a>, estimación para una
+        zona de ~25 km sobre San Vicente del Raspeig (no es un pluviómetro). Actualizado el {fuenteLluvia.actualizado}.
+      </p>
     </section>
 
     <section aria-labelledby="detalle" class="space-y-4">

@@ -3,7 +3,7 @@
  * script de cliente la convierte en configuración de Chart.js, aplicando
  * colores del tema y formateadores es-ES (las funciones no se serializan).
  */
-export type Unidad = 'kg' | 'l' | '%' | '€' | '€/kg' | 'dia';
+export type Unidad = 'kg' | 'l' | '%' | '€' | '€/kg' | 'dia' | 'mm';
 export type ColorSerie = 'serie-1' | 'serie-2' | 'serie-3';
 
 export interface Punto {
@@ -27,6 +27,8 @@ export interface ChartSpec {
   etiquetas?: string[];
   xMin?: number;
   xMax?: number;
+  /** Si se indica, el eje X es una magnitud (dispersión X–Y) y no el año. */
+  unidadX?: Unidad;
   unidad: Unidad;
   series: Serie[];
   /** Línea de referencia discontinua (p. ej. la media). */

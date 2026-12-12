@@ -8,14 +8,17 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "data:rain": "node scripts/fetch-rain.mjs"
   },
   "dependencies": {
     "astro": "^7.5.1",
-    "chart.js": "^4.6.3"
+    "chart.js": "^4.6.3",
+    "d3-dsv": "^3.0.2"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@types/d3-dsv": "^3.0.7",
     "tailwindcss": "^4.3.5",
     "vitest": "^5.1.2"
   }
