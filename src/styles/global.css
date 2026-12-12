@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-oliva-50: #f6f7ee;
+  --color-oliva-100: #e9ecd6;
+  --color-oliva-200: #d3d9ae;
+  --color-oliva-300: #b5c07d;
+  --color-oliva-400: #98a554;
+  --color-oliva-500: #7a8a38;
+  --color-oliva-600: #5f6d2a;
+  --color-oliva-700: #4a5424;
+  --color-oliva-800: #3d4521;
+  --color-oliva-900: #343b1f;
+  --color-oliva-950: #1b200d;
+
+  --color-aceite-300: #f2d777;
+  --color-aceite-400: #ecc546;
+  --color-aceite-500: #d9a923;
+  --color-aceite-600: #b9831a;
+}
