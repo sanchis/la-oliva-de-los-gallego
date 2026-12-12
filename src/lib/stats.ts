@@ -164,3 +164,13 @@ export function pearson(xs: (number | null)[], ys: (number | null)[]): number | 
   }
   return dx === 0 || dy === 0 ? null : num / Math.sqrt(dx * dy);
 }
+
+/**
+ * Días transcurridos desde el 1 de octubre del año de la temporada hasta la
+ * fecha dada. Permite comparar en qué momento de la campaña se recoge.
+ */
+export function diaDeCampaña(fechaIso: string, temporada: number): number {
+  const inicio = Date.UTC(temporada, 9, 1);
+  const [y, m, d] = fechaIso.split('-').map(Number);
+  return Math.round((Date.UTC(y, m - 1, d) - inicio) / 86_400_000);
+}

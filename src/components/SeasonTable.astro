@@ -1,0 +1,60 @@
+---
+import type { Temporada } from '../lib/types';
+import { fmtDecimal, fmtEuros, fmtFecha, fmtLitrosTabla, fmtPct } from '../lib/format';
+
+interface Props {
+  temporadas: Temporada[];
+}
+
+const filas = [...Astro.props.temporadas].reverse();
+const num = 'px-3 py-2 text-right tabular-nums whitespace-nowrap';
+---
+
+<div class="overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
+  <table class="w-full text-sm">
+    <thead class="border-b border-line text-left text-ink-2">
+      <tr>
+        <th class="px-3 py-2 font-medium">Temporada</th>
+        <th class="px-3 py-2 text-right font-medium">Kilos</th>
+        <th class="px-3 py-2 text-right font-medium">Litros</th>
+        <th class="px-3 py-2 text-right font-medium">Rend. graso</th>
+        <th class="px-3 py-2 text-right font-medium">Precio aceite</th>
+        <th class="px-3 py-2 text-right font-medium">Valor est.</th>
+        <th class="px-3 py-2 text-right font-medium">Molturación</th>
+        <th class="px-3 py-2 text-right font-medium">Neto est.</th>
+        <th class="px-3 py-2 font-medium">Entregas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        filas.map((t) => (
+          <tr class="border-b border-line align-top last:border-0">
+            <th scope="row" class="px-3 py-2 text-left font-semibold">{t.temporada}</th>
+            <td class={num}>{fmtDecimal(t.kilos)}</td>
+            <td class={num}>{fmtLitrosTabla(t.litros)}</td>
+            <td class={num}>{fmtPct(t.gradoMedio)}</td>
+            <td class={num}>{t.precioAceite == null ? '—' : `${fmtEuros(t.precioAceite)}/kg`}</td>
+            <td class={num}>{fmtEuros(t.valorAceite)}</td>
+            <td class={num}>{fmtEuros(t.costeMolturacion)}</td>
+            <td class={num}>{fmtEuros(t.beneficio)}</td>
+            <td class="px-3 py-2">
+              <details>
+                <summary class="cursor-pointer whitespace-nowrap text-ink-2 hover:text-ink">
+                  {t.numEntregas} {t.numEntregas === 1 ? 'entrega' : 'entregas'}
+                </summary>
+                <ul class="mt-1 space-y-0.5 whitespace-nowrap text-xs tabular-nums">
+                  {t.entregas.map((e) => (
+                    <li>
+                      {fmtFecha(e.fecha)} · {fmtDecimal(e.kilos)} kg · {fmtPct(e.grado)}
+                      {e.litros != null && ` · ${fmtDecimal(e.litros)} l`}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,22 +1,48 @@
 @import "tailwindcss";
 
-@theme {
+/*
+ * Tokens de color. Los colores de serie están validados (lightness, croma,
+ * separación con daltonismo y contraste) contra su superficie en cada modo.
+ */
+:root {
+  color-scheme: light;
+  --plane: #f6f7ee;
+  --surface: #ffffff;
+  --ink: #1b200d;
+  --ink-2: #5b6150;
+  --grid: #e7e9df;
+  --axis: #c4c8b8;
+  --border: rgb(27 32 13 / 0.1);
+  --serie-1: #5f7a1e; /* oliva */
+  --serie-2: #d9a020; /* aceite */
+  --serie-3: #2f7fd0; /* lluvia */
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --plane: #181b10;
+    --surface: #23271a;
+    --ink: #eef0e4;
+    --ink-2: #a3a894;
+    --grid: #363b2a;
+    --axis: #4d533f;
+    --border: rgb(255 255 255 / 0.1);
+    --serie-1: #4a7d2c;
+    --serie-2: #c98e14;
+    --serie-3: #5a95e6;
+  }
+}
+
+@theme inline {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-
-  --color-oliva-50: #f6f7ee;
-  --color-oliva-100: #e9ecd6;
-  --color-oliva-200: #d3d9ae;
-  --color-oliva-300: #b5c07d;
-  --color-oliva-400: #98a554;
-  --color-oliva-500: #7a8a38;
-  --color-oliva-600: #5f6d2a;
-  --color-oliva-700: #4a5424;
-  --color-oliva-800: #3d4521;
-  --color-oliva-900: #343b1f;
-  --color-oliva-950: #1b200d;
-
-  --color-aceite-300: #f2d777;
-  --color-aceite-400: #ecc546;
-  --color-aceite-500: #d9a923;
-  --color-aceite-600: #b9831a;
+  --color-plane: var(--plane);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-grid: var(--grid);
+  --color-line: var(--border);
+  --color-serie-1: var(--serie-1);
+  --color-serie-2: var(--serie-2);
+  --color-serie-3: var(--serie-3);
 }

@@ -1,0 +1,31 @@
+---
+import type { Resumen } from '../lib/types';
+import { fmtEntero, fmtKg, fmtLitros, fmtPct } from '../lib/format';
+
+interface Props {
+  resumen: Resumen;
+}
+
+const { resumen: r } = Astro.props;
+
+const tarjetas = [
+  { etiqueta: 'Temporadas registradas', valor: fmtEntero(r.numTemporadas), nota: `${r.primeraTemporada}–${r.ultimaTemporada}` },
+  { etiqueta: 'Aceituna recogida', valor: fmtKg(r.kilos), nota: `${fmtEntero(r.numEntregas)} entregas` },
+  { etiqueta: 'Aceite obtenido', valor: fmtLitros(r.litros), nota: 'en temporadas con dato' },
+  { etiqueta: 'Rendimiento medio', valor: fmtPct(r.rendimiento), nota: 'litros por kilo de aceituna' },
+  { etiqueta: 'Media por temporada', valor: fmtKg(r.mediaKilosTemporada), nota: 'de aceituna' },
+  { etiqueta: 'Mejor temporada', valor: String(r.mejorTemporada.temporada), nota: fmtKg(r.mejorTemporada.kilos) },
+];
+---
+
+<dl class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+  {
+    tarjetas.map((t) => (
+      <div class="rounded-xl border border-line bg-surface p-4 shadow-sm">
+        <dt class="text-sm text-ink-2">{t.etiqueta}</dt>
+        <dd class="mt-1 text-2xl font-semibold">{t.valor}</dd>
+        <dd class="mt-0.5 text-xs text-ink-2">{t.nota}</dd>
+      </div>
+    ))
+  }
+</dl>

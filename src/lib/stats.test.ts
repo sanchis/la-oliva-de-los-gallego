@@ -109,3 +109,13 @@ describe('datos reales (src/data/aceituna.csv)', () => {
     expect(resumen.mejorTemporada.kilos).toBeGreaterThanOrEqual(resumen.peorTemporada.kilos);
   });
 });
+
+import { diaDeCampaña } from './stats';
+
+describe('diaDeCampaña', () => {
+  it('cuenta días desde el 1 de octubre de la temporada', () => {
+    expect(diaDeCampaña('2025-10-01', 2025)).toBe(0);
+    expect(diaDeCampaña('2025-11-01', 2025)).toBe(31);
+    expect(diaDeCampaña('2026-01-05', 2025)).toBe(96);
+  });
+});

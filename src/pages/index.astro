@@ -1,14 +1,90 @@
 ---
 import Base from '../layouts/Base.astro';
-import { resumen } from '../lib/data';
-import { fmtKg, fmtLitros } from '../lib/format';
+import Chart from '../components/Chart.astro';
+import KpiCards from '../components/KpiCards.astro';
+import SeasonTable from '../components/SeasonTable.astro';
+import { resumen, temporadas } from '../lib/data';
+import { especificaciones } from '../lib/graficas';
+import { fmtPct } from '../lib/format';
 
-const subtitulo = `${resumen.numTemporadas} temporadas (${resumen.primeraTemporada}–${resumen.ultimaTemporada}) · ${fmtKg(resumen.kilos)} de aceituna · ${fmtLitros(resumen.litros)} de aceite`;
+const g = especificaciones(temporadas);
+const rango = `${resumen.primeraTemporada}–${resumen.ultimaTemporada}`;
 ---
 
-<Base title="La Oliva de los Gallego">
-  <main class="mx-auto max-w-6xl px-4 py-10">
-    <h1 class="text-3xl font-bold text-oliva-700 dark:text-oliva-200">La Oliva de los Gallego</h1>
-    <p class="mt-2 text-oliva-800 dark:text-oliva-300">{subtitulo}</p>
+<Base title="La Oliva de los Gallego · Recogida de aceituna">
+  <main class="mx-auto max-w-6xl space-y-10 px-4 py-10">
+    <header>
+      <p class="text-sm font-medium tracking-wide text-serie-1 uppercase">San Vicente del Raspeig</p>
+      <h1 class="mt-1 text-3xl font-bold sm:text-4xl">La Oliva de los Gallego</h1>
+      <p class="mt-2 max-w-2xl text-ink-2">
+        Recogida de aceituna por temporada ({rango}): kilos llevados a la almazara, aceite obtenido,
+        rendimiento y economía de cada campaña.
+      </p>
+    </header>
+
+    <section aria-labelledby="resumen">
+      <h2 id="resumen" class="sr-only">Resumen</h2>
+      <KpiCards resumen={resumen} />
+    </section>
+
+    <section aria-labelledby="cosecha" class="space-y-4">
+      <h2 id="cosecha" class="text-xl font-semibold">Cosecha</h2>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <Chart
+          titulo="Kilos de aceituna por temporada"
+          subtitulo="Los años sin barra no tienen registro"
+          spec={g.kilos}
+          descripcion="Gráfica de barras con los kilos de aceituna recogidos en cada temporada"
+        />
+        <Chart
+          titulo="Litros de aceite por temporada"
+          subtitulo="Aceite obtenido en la almazara"
+          spec={g.litros}
+          descripcion="Gráfica de barras con los litros de aceite obtenidos en cada temporada"
+        />
+        <Chart
+          titulo="Rendimiento graso"
+          subtitulo={`Grado de cada entrega y media ponderada por kilos · media histórica ${fmtPct(resumen.rendimiento)}`}
+          spec={g.rendimiento}
+          descripcion="Gráfica del grado de rendimiento en porcentaje por temporada y por entrega"
+        />
+        <Chart
+          titulo="Fecha de recogida"
+          subtitulo="Día de la campaña en que se llevó cada entrega"
+          spec={g.calendario}
+          descripcion="Gráfica de puntos con la fecha de cada entrega dentro de su temporada"
+        />
+      </div>
+    </section>
+
+    <section aria-labelledby="economia" class="space-y-4">
+      <h2 id="economia" class="text-xl font-semibold">Economía</h2>
+      <div class="grid gap-4 lg:grid-cols-2">
+        <Chart
+          titulo="Precio del aceite"
+          subtitulo="Euros por kilo de aceite en cada temporada"
+          spec={g.precio}
+          descripcion="Gráfica de línea con el precio del aceite por temporada"
+        />
+        <Chart
+          titulo="Valor del aceite y coste de molturación"
+          subtitulo="Valor estimado = litros × precio del aceite"
+          spec={g.economia}
+          descripcion="Gráfica de barras agrupadas con el valor estimado del aceite y el coste de molturación por temporada"
+        />
+      </div>
+    </section>
+
+    <section aria-labelledby="detalle" class="space-y-4">
+      <h2 id="detalle" class="text-xl font-semibold">Detalle por temporada</h2>
+      <SeasonTable temporadas={temporadas} />
+    </section>
+
+    <footer class="border-t border-line pt-6 text-sm text-ink-2">
+      <p>
+        El valor del aceite es una estimación (litros × precio por kilo); no tiene en cuenta la densidad del
+        aceite. El neto solo se calcula en temporadas con precio y coste de molturación.
+      </p>
+    </footer>
   </main>
 </Base>

@@ -12,6 +12,8 @@ const guard = <T,>(f: (n: T) => string) => (n: T | null | undefined) => (n == nu
 export const fmtEntero = guard((n: number) => entero.format(n));
 export const fmtDecimal = guard((n: number) => decimal.format(n));
 export const fmtKg = guard((n: number) => `${decimal.format(n)} kg`);
+/** Litros con un decimal fijo (54 → 54,0) para alinear columnas. */
+export const fmtLitrosTabla = guard((n: number) => nf(1, 1).format(n));
 export const fmtLitros = guard((n: number) => `${decimal.format(n)} l`);
 export const fmtPct = guard((n: number) => `${nf(1, 1).format(n)} %`);
 export const fmtEuros = guard((n: number) => euros.format(n));
