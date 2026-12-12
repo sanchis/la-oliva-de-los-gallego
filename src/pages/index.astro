@@ -1,10 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+import { resumen } from '../lib/data';
+import { fmtKg, fmtLitros } from '../lib/format';
+
+const subtitulo = `${resumen.numTemporadas} temporadas (${resumen.primeraTemporada}–${resumen.ultimaTemporada}) · ${fmtKg(resumen.kilos)} de aceituna · ${fmtLitros(resumen.litros)} de aceite`;
 ---
 
 <Base title="La Oliva de los Gallego">
   <main class="mx-auto max-w-6xl px-4 py-10">
     <h1 class="text-3xl font-bold text-oliva-700 dark:text-oliva-200">La Oliva de los Gallego</h1>
-    <p class="mt-2 text-oliva-800 dark:text-oliva-300">Recogida de aceituna por temporada.</p>
+    <p class="mt-2 text-oliva-800 dark:text-oliva-300">{subtitulo}</p>
   </main>
 </Base>
