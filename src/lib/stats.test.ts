@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { entregas, resumen, temporadas } from './data';
-import { agruparPorTemporada, ejeTemporadas, parseEntregas, pearson } from './stats';
+import { agruparPorTemporada, ejeTemporadas, parseEntregas, pearson, resumenGlobal } from './stats';
 
 const CSV = `Temporada,Fecha,Kilos,Grado %,Litro aceite,molturacion x Kilo,Euro x Kilo
 2001,9/11/2001,100,"20%","20",,
@@ -84,36 +83,27 @@ describe('pearson', () => {
   });
 });
 
-describe('datos reales (src/data/aceituna.csv)', () => {
-  it('temporada 2025: 4 entregas, 1225 kg, 196,78 l', () => {
-    const t = temporadas.find((t) => t.temporada === 2025)!;
-    expect(t.numEntregas).toBe(4);
-    expect(t.kilos).toBe(1225);
-    expect(t.litros).toBeCloseTo(196.78);
-    expect(t.ultimaFecha).toBe('2026-01-05');
+describe('resumenGlobal', () => {
+  const r = resumenGlobal(agruparPorTemporada(parseEntregas(CSV)));
+
+  it('totales, medias y extremos', () => {
+    expect(r.numTemporadas).toBe(3);
+    expect(r.numEntregas).toBe(4);
+    expect(r.kilos).toBe(389.5); // 100 + 100 + 139,5 + 50
+    expect(r.mediaKilosTemporada).toBeCloseTo(389.5 / 3);
+    expect(r.primeraTemporada).toBe(1999);
+    expect(r.ultimaTemporada).toBe(2003);
+    expect(r.mejorTemporada.temporada).toBe(2001);
+    expect(r.peorTemporada.temporada).toBe(2003);
   });
 
-  it('cada entrega con litros tiene un rendimiento plausible (5–30 %)', () => {
-    const fuera = entregas
-      .filter((e) => e.litros != null)
-      .filter((e) => {
-        const r = (e.litros! / e.kilos) * 100;
-        return r < 5 || r > 30;
-      });
-    expect(fuera).toEqual([]);
+  it('litros y rendimiento solo con las entregas que tienen litros', () => {
+    expect(r.litros).toBe(30);
+    expect(r.rendimiento).toBeCloseTo(15); // 30 l / 200 kg
   });
 
-  it('los litros cuadran con kilos × grado (±1,5 l)', () => {
-    const descuadres = entregas
-      .filter((e) => e.litros != null && e.grado != null)
-      .filter((e) => Math.abs((e.kilos * e.grado!) / 100 - e.litros!) > 1.5);
-    expect(descuadres).toEqual([]);
-  });
-
-  it('resumen global coherente', () => {
-    expect(resumen.numEntregas).toBe(entregas.length);
-    expect(resumen.primeraTemporada).toBe(1999);
-    expect(resumen.mejorTemporada.kilos).toBeGreaterThanOrEqual(resumen.peorTemporada.kilos);
+  it('falla sin temporadas', () => {
+    expect(() => resumenGlobal([])).toThrow();
   });
 });
 

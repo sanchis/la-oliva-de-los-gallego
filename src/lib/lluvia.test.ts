@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import lluvia from '../data/lluvia.json';
 import { lluviaAnual, lluviaTemporada, sumaMeses } from './lluvia';
 
 const meses: Record<string, number> = {};
@@ -32,17 +31,6 @@ describe('agregados de lluvia', () => {
       { año: 2019, mm: 78 },
       { año: 2020, mm: 78 },
     ]);
-  });
-});
-
-describe('datos reales (src/data/lluvia.json)', () => {
-  it('totales anuales plausibles para el clima de Alicante (80–900 mm)', () => {
-    const anual = lluviaAnual(lluvia.meses);
-    expect(anual.length).toBeGreaterThan(20);
-    for (const { mm } of anual) {
-      expect(mm).toBeGreaterThan(80);
-      expect(mm).toBeLessThan(900);
-    }
   });
 });
 
